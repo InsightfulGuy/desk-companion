@@ -1,0 +1,8 @@
+node_modules
+dist
+.env.local
+.env.*.local
+.idea/workspace.xml
+.idea/shelf
+*.log
+.DS_Store

@@ -1,0 +1,94 @@
+# Code walkthrough
+
+Written so every part can be explained in an interview. Read it top to bottom once.
+
+## The idea in one paragraph
+
+One React app with two screens: `/` for phone and laptop, `/desk` for the old phone on the desk.
+Both screens read and write through one `Store` interface. There are two stores:
+a **demo store** (localStorage, invented data, no login) and a **Supabase store** (Postgres in the cloud).
+Supabase Realtime tells every open device when something changed, and the device reloads.
+That is the whole sync: confirm on the phone, and the desk updates within seconds.
+
+## Folder by folder
+
+```
+src/
+  main.tsx                  starts React, registers the service worker
+  app/
+    App.tsx                 chooses demo or Supabase, handles sign-in, picks the screen
+    route.ts                tiny router: "/" or "/desk", keeps ?demo=1 in links
+    Home.tsx                phone/laptop view: checks, tasks, desk control, settings
+    Desk.tsx                desk view: big, calm, one tap to confirm
+    Login.tsx               magic link sign-in
+  data/
+    types.ts                shapes of all data + the Store interface
+    demoStore.ts            Store in localStorage, invented data
+    supabase.ts             Supabase client from .env.local
+    supabaseStore.ts        Store in Supabase + Realtime + offline queue
+    offlineQueue.ts         confirmations made offline, sent later
+    useToday.ts             React hook: load, reload on change, clock tick
+  features/
+    routines/day.ts         time zone and "logical day" maths
+    routines/checks.ts      upcoming / due / late / done, undo rule
+    routines/useConfirm.ts  confirm + feedback sentence, shared by both screens
+    moments/moments.ts      morning / day / feierabend / night
+    moments/sound.ts        one soft tone for escalation
+    transit/transit.ts      departures and "leave in X min"
+    weather/weather.ts      temperature and one word
+    desk/useWakeLock.ts     keeps the desk screen on
+  ui/styles.css             design tokens and all styles
+supabase/migrations/        tables, unique rule, RLS, default routines, realtime
+public/                     manifest, icon, service worker (the PWA parts)
+```
+
+## Key decisions and why
+
+**One `Store` interface, two implementations.** Screens never know where data lives.
+Demo mode for reviewers and Supabase for real use run the same UI code. This is the
+"program to an interface" principle.
+
+**The database prevents mistakes, not only the app.**
+`unique (user_id, routine_id, day)` in `routine_log` means a check can exist only once per day,
+even if two devices confirm at the same moment. The second insert fails with Postgres code `23505`,
+and the app then shows "Already marked at 07:42" with the first time. First one wins.
+
+**Row Level Security (RLS).** The anon key in the front end is public. That is safe only because
+every table has policies like `user_id = auth.uid()`: the database itself refuses other people's rows.
+The undo rule is also a policy: delete is only allowed when `created_at > now() - 10 minutes`.
+
+**Logical day.** Taking the evening dose at 00:40 should count for the evening that just ended.
+`logicalDay()` subtracts `day_start` (04:00) from the time and then reads the date in the
+user's time zone (`Intl.DateTimeFormat` with `timeZone`), never the device's.
+
+**Check status.** `checkStatus()` compares "minutes since the day started" for now, window start
+and window end. Shifting by `day_start` makes windows that cross midnight work.
+No log entry and before the window: *upcoming*. Inside: *due*. After: *late*. Entry exists: *done*.
+
+**Calm escalation.** Only a *late* check gets the accent colour, and one soft tone plays once.
+Never after it is confirmed. "Leave in" turns accent only in the last 5 minutes.
+
+**Sync.** `supabaseStore.subscribe()` opens one Realtime channel listening to all four tables.
+Any change calls `reload()`. Simple on purpose: the reload goes through RLS again, so it can
+only see the user's own rows. In demo mode the browser's `storage` event does the same between tabs.
+
+**Offline.** If the device is offline, a confirmation is put in a queue in localStorage and the UI says
+"will sync". On `online` and on every load the queue is sent. The unique rule makes a resend harmless.
+
+**Wizard-of-Oz desk control.** `profiles.desk_override` lets you set the desk's moment by hand from
+the laptop. Because it is a database field, it syncs like everything else. Used for testing with people
+before trusting the automatic timing.
+
+**Live data never lies.** Transit and weather are refetched regularly (1 min, 15 min).
+On failure the desk shows "No live data" rather than old times. Weather uses the coordinates
+of the home stop returned by the transit API, so the app never asks for GPS.
+
+**No router library.** There are two screens; `route.ts` is 20 lines.
+GitHub Pages cannot route `/desk`, so the build copies `index.html` to `404.html`.
+
+**Service worker.** Network first, cache as fallback, only for the app's own files.
+So the desk still opens without internet, and API data is never cached.
+
+## Dependencies
+
+Only React, React DOM, Supabase JS, and the build tools Vite, the Vite React plugin and TypeScript.

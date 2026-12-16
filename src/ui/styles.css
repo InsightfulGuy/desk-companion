@@ -1,0 +1,111 @@
+/* Design tokens: change the look in one place. */
+:root {
+  --bg: #111111;
+  --ink: #e8e4da;
+  --quiet: #8a857b;
+  --line: #2a2926;
+  --accent: #e0a458;  /* "needs attention", used sparingly */
+  --done: #8fb996;
+  --radius: 14px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); line-height: 1.4; }
+button, input { font: inherit; }
+a { color: var(--ink); }
+
+/* ---------- Phone and laptop view ---------- */
+
+.page { max-width: 640px; margin: 0 auto; padding: 24px 16px 64px; }
+.page.narrow { max-width: 400px; }
+.page-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.page-head nav { display: flex; gap: 16px; align-items: baseline; }
+h1 { font-size: 28px; margin: 0 0 8px; }
+h2 { font-size: 18px; margin: 32px 0 8px; }
+h3 { font-size: 15px; margin: 24px 0 8px; }
+section { border-top: 1px solid var(--line); }
+
+.row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.check-row.late strong { color: var(--accent); }
+.check-row.done strong { color: var(--done); }
+.done { text-decoration: line-through; color: var(--quiet); }
+
+button { background: var(--ink); color: var(--bg); border: 0; border-radius: 999px; padding: 8px 16px; cursor: pointer; }
+button.secondary { background: transparent; color: var(--ink); border: 1px solid var(--quiet); }
+button.link { background: none; color: var(--quiet); padding: 0; text-decoration: underline; }
+input { background: #1c1b19; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+
+.inline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.stack { display: grid; gap: 12px; }
+.stack label { display: grid; gap: 4px; }
+.segmented { display: flex; flex-wrap: wrap; gap: 8px; }
+.segmented button { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.segmented button.active { background: var(--ink); color: var(--bg); }
+
+.muted { color: var(--quiet); }
+.small { font-size: 13px; }
+.notice { color: var(--quiet); font-size: 14px; margin: 4px 0; }
+.toast { background: #1c1b19; border-radius: var(--radius); padding: 10px 14px; }
+.error { color: var(--accent); }
+
+/* ---------- Desk view: glance, don't tap ---------- */
+
+.desk {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4vh;
+  padding: 4vh 5vw;
+  font-size: 4vh;
+  user-select: none;
+  transition: opacity 2s, filter 2s;
+}
+.desk-top { display: flex; justify-content: space-between; color: var(--quiet); font-size: 3vh; }
+.desk-quiet { color: var(--quiet); margin: 0; }
+.desk-clock { font-size: 22vh; margin: auto; color: var(--quiet); font-variant-numeric: tabular-nums; }
+
+.desk-checks { display: flex; gap: 3vw; }
+.check-tile {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1vh;
+  padding: 3vh 3vw;
+  background: transparent;
+  color: var(--ink);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  text-align: left;
+}
+.check-mark { font-size: 12vh; line-height: 1; }
+.check-label { font-size: 4.5vh; }
+.check-time { color: var(--quiet); font-size: 3vh; }
+.check-tile.done { border-color: transparent; color: var(--done); }
+.check-tile.upcoming { color: var(--quiet); }
+/* Calm, not nagging: only a late check gets the accent colour. */
+.check-tile.late { border-color: var(--accent); color: var(--accent); }
+
+/* Day: status only, small. */
+.desk-checks.small .check-tile { padding: 1.5vh 2vw; flex-direction: row; align-items: center; }
+.desk-checks.small .check-mark { font-size: 5vh; }
+.desk-checks.small .check-label { font-size: 3vh; }
+
+.desk-info .departure { margin: 0 0 1vh; }
+.desk-info .departure strong { font-size: 7vh; font-weight: 600; display: block; }
+.desk-info .departure span { color: var(--quiet); font-size: 3vh; }
+.desk-info .departure.urgent strong { color: var(--accent); }
+.desk-weather { margin: 0; color: var(--quiet); }
+
+.desk-tasks { margin: 0; padding-left: 1.2em; font-size: 3.5vh; }
+.desk-tasks li { margin-bottom: 0.6vh; }
+
+.desk-bottom { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 2.6vh; }
+.desk-message { margin: 0; }
+.desk-sound { background: transparent; color: var(--quiet); border: 1px solid var(--line); font-size: 2.2vh; }
+
+/* Night: very dim, against light at night and screen burn-in. */
+.desk-night { opacity: 0.35; filter: grayscale(1); }
