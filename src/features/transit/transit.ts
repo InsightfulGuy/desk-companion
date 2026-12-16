@@ -21,7 +21,17 @@ export interface StopInfo {
 
 interface StationboardResponse {
   station?: { coordinate?: { x: number | null; y: number | null } };
-  stationboard?: { category: string; number: string; to: string; stop: { departure: string; delay: number | null } }[];
+  stationboard?: { category: string; number: string; to: string; stop: { departure: string | null; delay: number | null } }[];
+}
+
+/**
+ * The API writes times like "2026-12-16T13:27:00+0100": the offset has no colon.
+ * Chrome reads that, but stricter browsers (Firefox, Safari) give "Invalid Date".
+ * Adding the colon makes it standard ISO 8601 ("+01:00"), which every browser reads.
+ * Checked against the live API on 2026-12-16.
+ */
+export function parseApiTime(value: string): Date {
+  return new Date(value.replace(/([+-]\d{2})(\d{2})$/, '$1:$2'));
 }
 
 /**
@@ -30,14 +40,16 @@ interface StationboardResponse {
  */
 export function leaveIn(response: StationboardResponse, walkMinutes: number, now: Date): Departure[] {
   return (response.stationboard ?? [])
+    .filter((s) => s.stop.departure)
     .map((s) => {
-      const departure = new Date(s.stop.departure);
+      const departure = parseApiTime(s.stop.departure!);
       const delayMinutes = s.stop.delay ?? 0;
       const realDeparture = departure.getTime() + delayMinutes * 60_000;
       const leaveInMinutes = Math.floor((realDeparture - walkMinutes * 60_000 - now.getTime()) / 60_000);
       return { line: `${s.category} ${s.number}`.trim(), to: s.to, departure, delayMinutes, leaveInMinutes };
     })
-    .filter((d) => d.leaveInMinutes >= 0)
+    // Number.isFinite also drops anything whose time could not be read, instead of showing "NaN min".
+    .filter((d) => Number.isFinite(d.leaveInMinutes) && d.leaveInMinutes >= 0)
     .slice(0, 2);
 }
 

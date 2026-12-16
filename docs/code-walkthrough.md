@@ -20,7 +20,7 @@ src/
     route.ts                tiny router: "/" or "/desk", keeps ?demo=1 in links
     Home.tsx                phone/laptop view: checks, tasks, desk control, settings
     Desk.tsx                desk view: big, calm, one tap to confirm
-    Login.tsx               magic link sign-in
+    Login.tsx               sign-in with an emailed one-time code
   data/
     types.ts                shapes of all data + the Store interface
     demoStore.ts            Store in localStorage, invented data
@@ -57,6 +57,18 @@ and the app then shows "Already marked at 07:42" with the first time. First one 
 every table has policies like `user_id = auth.uid()`: the database itself refuses other people's rows.
 The undo rule is also a policy: delete is only allowed when `created_at > now() - 10 minutes`.
 
+**Sign-in with a code, not only a link.** A magic link works once, and only in the browser that
+asked for it. Opening it on the phone when you signed in on the laptop uses it up. So `Login.tsx` asks for the
+one-time code from the same email (`verifyOtp`): read it on any device, type it on the device you are
+signing in. That matters most for the old desk phone, which has no email app. No password is ever stored.
+
+**Grants and RLS are two separate locks.** Postgres first asks "may this role use the table at all?"
+(a `GRANT`), then "which rows may this user see?" (an RLS policy). A missing grant gives
+"permission denied for table …"; a missing policy silently gives no rows. Newer Supabase projects
+do not grant new tables to the API automatically, so `20261216000001_grants.sql` grants each table
+to `authenticated` (signed-in users) with only the operations the app uses, and nothing to `anon`.
+`routine_log` gets no `update` grant: a confirmation can be undone, never edited.
+
 **Logical day.** Taking the evening dose at 00:40 should count for the evening that just ended.
 `logicalDay()` subtracts `day_start` (04:00) from the time and then reads the date in the
 user's time zone (`Intl.DateTimeFormat` with `timeZone`), never the device's.
@@ -82,6 +94,11 @@ before trusting the automatic timing.
 **Live data never lies.** Transit and weather are refetched regularly (1 min, 15 min).
 On failure the desk shows "No live data" rather than old times. Weather uses the coordinates
 of the home stop returned by the transit API, so the app never asks for GPS.
+
+**Checked against the live APIs (2026-12-16).** All fields the app reads exist as expected, with one
+catch: transport.opendata.ch writes times as `13:27:00+0100` (no colon in the offset). Chrome accepts that,
+Firefox and Safari do not. `parseApiTime()` adds the colon, so every browser reads it, and `leaveIn()` drops
+any time that still can't be read instead of showing "Leave in NaN min".
 
 **No router library.** There are two screens; `route.ts` is 20 lines.
 GitHub Pages cannot route `/desk`, so the build copies `index.html` to `404.html`.

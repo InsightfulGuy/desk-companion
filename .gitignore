@@ -4,5 +4,6 @@ dist
 .env.*.local
 .idea/workspace.xml
 .idea/shelf
+.idea/claudeCodeEditorTabs.xml
 *.log
 .DS_Store

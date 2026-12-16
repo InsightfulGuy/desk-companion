@@ -20,10 +20,12 @@ Without a Supabase project the app always runs in demo mode: invented data, stor
 ## Connect Supabase (real data, sync across devices)
 
 1. Create a free project at supabase.com.
-2. In the dashboard, open **SQL Editor**, paste `supabase/migrations/20261216000000_init.sql` and run it.
+2. In the dashboard, open **SQL Editor** and run the files in `supabase/migrations/` one by one, oldest first:
+   `20261216000000_init.sql` (tables, rules, RLS), then `20261216000001_grants.sql` (table privileges).
 3. In **Authentication > URL Configuration**, add `http://localhost:5173` and your GitHub Pages URL as redirect URLs.
 4. Copy `.env.example` to `.env.local` and fill in the project URL and anon key (**Project Settings > API**).
-5. Restart `npm run dev`, sign in with the magic link. Your profile and the v1 routines are created automatically.
+5. In **Authentication > Emails > Templates > Magic Link**, add the code to the email body, e.g. `<p>Your code: {{ .Token }}</p>`.
+6. Restart `npm run dev` and sign in with the code from the email. Your profile and the v1 routines are created automatically.
 
 ## Deploy to GitHub Pages
 
