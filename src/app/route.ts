@@ -9,6 +9,25 @@ export function currentPath(): string {
   return path.replace(/\/$/, '') || '/';
 }
 
+/**
+ * The home screen icon always starts at "/" (manifest start_url), but on the old desk phone
+ * it should open "/desk". So when the app runs as an installed app (standalone), it remembers
+ * which screen was used last and starts there again. In a normal browser tab nothing changes.
+ * Only the path is stored, on this device only.
+ */
+const LAST_SCREEN_KEY = 'desk-companion-last-screen';
+
+export function rememberedStartPath(): string {
+  const path = currentPath();
+  if (!window.matchMedia('(display-mode: standalone)').matches) return path;
+  if (path === '/' && localStorage.getItem(LAST_SCREEN_KEY) === '/desk') {
+    window.history.replaceState(null, '', `${base}/desk${window.location.search}`);
+    return '/desk';
+  }
+  localStorage.setItem(LAST_SCREEN_KEY, path);
+  return path;
+}
+
 /** True when the URL asks for demo mode (?demo=1). */
 export function isDemoUrl(): boolean {
   return new URLSearchParams(window.location.search).get('demo') === '1';

@@ -8,7 +8,7 @@ import { createSupabaseStore } from '../data/supabaseStore';
 import { Desk } from './Desk';
 import { Home } from './Home';
 import { Login } from './Login';
-import { currentPath, isDemoUrl } from './route';
+import { isDemoUrl, rememberedStartPath } from './route';
 
 export function App() {
   // Demo when asked for (?demo=1) or when no Supabase project is configured yet.
@@ -34,5 +34,5 @@ export function App() {
 
   if (!checked) return null;
   if (!store) return <Login />;
-  return currentPath() === '/desk' ? <Desk store={store} /> : <Home store={store} />;
+  return rememberedStartPath() === '/desk' ? <Desk store={store} /> : <Home store={store} />;
 }

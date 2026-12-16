@@ -103,6 +103,12 @@ any time that still can't be read instead of showing "Leave in NaN min".
 **No router library.** There are two screens; `route.ts` is 20 lines.
 GitHub Pages cannot route `/desk`, so the build copies `index.html` to `404.html`.
 
+**The home screen icon opens the right screen.** The manifest has one `start_url` ("/") for every device,
+but the old desk phone should open "/desk". `rememberedStartPath()` in `route.ts` handles that: only when the
+app runs as an installed app (`display-mode: standalone`), it remembers the last screen in localStorage and starts
+there again. Open the desk view once on the desk phone, and from then on its icon opens the desk. In a normal
+browser tab nothing changes, so links like `/desk` and `/?demo=1` behave exactly as typed.
+
 **Service worker.** Network first, cache as fallback, only for the app's own files.
 So the desk still opens without internet, and API data is never cached.
 
