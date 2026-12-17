@@ -11,15 +11,19 @@ export function currentPath(): string {
 
 /**
  * The home screen icon always starts at "/" (manifest start_url), but on the old desk phone
- * it should open "/desk". So when the app runs as an installed app (standalone), it remembers
- * which screen was used last and starts there again. In a normal browser tab nothing changes.
- * Only the path is stored, on this device only.
+ * it should open "/desk". So when the app runs as an installed app (fullscreen, or standalone where
+ * the browser cannot do fullscreen), it remembers which screen was used last and starts there again.
+ * In a normal browser tab nothing changes. Only the path is stored, on this device only.
  */
 const LAST_SCREEN_KEY = 'desk-companion-last-screen';
 
+function isInstalledApp(): boolean {
+  return window.matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
+}
+
 export function rememberedStartPath(): string {
   const path = currentPath();
-  if (!window.matchMedia('(display-mode: standalone)').matches) return path;
+  if (!isInstalledApp()) return path;
   if (path === '/' && localStorage.getItem(LAST_SCREEN_KEY) === '/desk') {
     window.history.replaceState(null, '', `${base}/desk${window.location.search}`);
     return '/desk';

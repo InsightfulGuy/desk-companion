@@ -55,3 +55,11 @@ Without a Supabase project the app always runs in demo mode: invented data, stor
 From the architecture doc, priority 4: voice commands and Mapvent events. The focus timer (optional) and web push are also left out.
 
 See `docs/code-walkthrough.md` for how every part works.
+
+## Install on Android (as an app)
+
+1. Open the GitHub Pages address (it must start with `https://`) in **Chrome**.
+   Other browsers such as DuckDuckGo only add a plain shortcut, not a fullscreen app.
+2. Tap the three-dot menu, then **Add to home screen** (or **Install app**), then **Install**.
+3. Open Desk Companion from the home screen. It runs fullscreen, without the address bar.
+4. For the desk phone: long-press the icon and choose **Desk view**, or drag that shortcut to the home screen.

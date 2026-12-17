@@ -105,12 +105,27 @@ GitHub Pages cannot route `/desk`, so the build copies `index.html` to `404.html
 
 **The home screen icon opens the right screen.** The manifest has one `start_url` ("/") for every device,
 but the old desk phone should open "/desk". `rememberedStartPath()` in `route.ts` handles that: only when the
-app runs as an installed app (`display-mode: standalone`), it remembers the last screen in localStorage and starts
-there again. Open the desk view once on the desk phone, and from then on its icon opens the desk. In a normal
+app runs as an installed app (`display-mode: fullscreen` or `standalone`), it remembers the last screen in localStorage
+and starts there again. Open the desk view once on the desk phone, and from then on its icon opens the desk. In a normal
 browser tab nothing changes, so links like `/desk` and `/?demo=1` behave exactly as typed.
+The "Desk view" shortcut (below) is the other way in: it opens `/desk` directly.
 
 **Service worker.** Network first, cache as fallback, only for the app's own files.
 So the desk still opens without internet, and API data is never cached.
+
+**Installable app (PWA).** There is no app store and no native code. Three small parts make the
+website installable on Android, so it opens like an app, fullscreen, with no address bar:
+- `index.html` links the manifest with `<link rel="manifest">`. That is how the browser finds it.
+- `public/manifest.webmanifest` is a JSON "ID card" for the app: name, icon, colours, where it
+  starts (`start_url`) and how it opens. `"display": "fullscreen"` hides the address bar and the
+  status bar, which suits an object on a desk. A browser that cannot do fullscreen falls back to
+  `standalone` (its own window, status bar visible) by itself. The `shortcuts` entry adds
+  "Desk view" when you long-press the icon, which opens `/desk` directly.
+- Icons: Chrome on Android wants PNGs at 192 and 512 pixels. The "maskable" icon has the symbol
+  smaller in the middle, because Android cuts icons into circles or rounded squares and would
+  otherwise cut off the edge. The SVG stays for desktop browsers.
+- The service worker (above) also counts: it lets the installed app open without internet.
+Chrome only offers "Install" on HTTPS (GitHub Pages) or localhost, as a safety rule.
 
 ## Dependencies
 
